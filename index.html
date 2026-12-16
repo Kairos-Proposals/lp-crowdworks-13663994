@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairos 提案書 ｜ 企業サイト WordPress 移植・既存ページ整理プロジェクト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blueprint-dark:#0B3D5C;
+    --blueprint-mid:#1E5F8C;
+    --blueprint-light:#5C9CC7;
+    --paper:#F4F1EA;
+    --paper-dim:#E9E4D8;
+    --amber:#D98E3B;
+    --ink:#202B33;
+    --grey:#8A94A6;
+    --line:rgba(11,61,92,0.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Noto Sans JP',sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.85;
+    font-weight:400;
+    letter-spacing:0.02em;
+  }
+  h1,h2,h3,.headline{
+    font-family:'Space Grotesk','Noto Sans JP',sans-serif;
+    font-weight:700;
+    letter-spacing:0.01em;
+  }
+  img{max-width:100%;display:block;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px;}
+  a{color:inherit;}
+
+  /* ===== 共通ラベル ===== */
+  .tag{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--blueprint-mid);
+    border:1px solid var(--blueprint-mid);
+    padding:6px 14px;
+    border-radius:2px;
+    background:rgba(255,255,255,0.5);
+  }
+  .tag::before{
+    content:"";
+    width:6px;height:6px;
+    background:var(--amber);
+    border-radius:50%;
+    display:inline-block;
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.045) 0px, rgba(255,255,255,0.045) 1px, transparent 1px, transparent 40px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.045) 0px, rgba(255,255,255,0.045) 1px, transparent 1px, transparent 40px),
+      linear-gradient(160deg, var(--blueprint-dark) 0%, var(--blueprint-mid) 100%);
+    color:var(--paper);
+    padding:100px 0 120px;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute;
+    right:-120px; top:-120px;
+    width:420px; height:420px;
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:50%;
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    left:-80px; bottom:-160px;
+    width:320px; height:320px;
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:50%;
+  }
+  .hero-inner{position:relative;z-index:2;}
+  .hero .tag{
+    color:var(--paper);
+    border-color:rgba(255,255,255,0.5);
+    background:rgba(255,255,255,0.06);
+    margin-bottom:28px;
+  }
+  .hero .tag::before{background:var(--amber);}
+  .hero h1{
+    font-size:clamp(32px,5.2vw,58px);
+    line-height:1.4;
+    margin-bottom:24px;
+  }
+  .hero h1 span{color:var(--amber);}
+  .hero p.lead{
+    font-size:16px;
+    max-width:560px;
+    color:rgba(244,241,234,0.85);
+    margin-bottom:40px;
+  }
+  .hero-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:12.5px;
+    letter-spacing:0.08em;
+    color:rgba(244,241,234,0.7);
+  }
+  .hero-meta div{
+    border:1px solid rgba(255,255,255,0.25);
+    padding:8px 16px;
+    border-radius:2px;
+  }
+  .hero-meta b{color:var(--paper);font-weight:600;}
+
+  /* ===== SECTION 共通 ===== */
+  section{padding:90px 0;}
+  .sec-head{margin-bottom:56px;max-width:720px;}
+  .sec-head .tag{margin-bottom:18px;}
+  .sec-head h2{
+    font-size:clamp(24px,3.4vw,36px);
+    color:var(--blueprint-dark);
+    margin-bottom:16px;
+  }
+  .sec-head p{color:#44525c;font-size:15px;}
+
+  /* ===== 理解セクション ===== */
+  .understand{
+    background:var(--paper-dim);
+    position:relative;
+  }
+  .ledger{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .ledger-row{
+    display:grid;
+    grid-template-columns:48px 1fr;
+    border-bottom:1px solid var(--line);
+  }
+  .ledger-row:last-child{border-bottom:none;}
+  .ledger-num{
+    background:var(--blueprint-dark);
+    color:var(--paper);
+    font-family:'Space Grotesk',sans-serif;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px 0;
+  }
+  .ledger-text{
+    padding:18px 24px;
+    font-size:14.5px;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+  }
+  .ledger-text b{color:var(--blueprint-mid);font-weight:700;}
+
+  /* ===== VALUE CARDS ===== */
+  .values{background:var(--paper);}
+  .value-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:2px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .value-card{
+    background:#fff;
+    padding:36px 28px;
+    position:relative;
+  }
+  .value-card .idx{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:12px;
+    color:var(--amber);
+    letter-spacing:0.12em;
+    margin-bottom:18px;
+    display:block;
+  }
+  .value-card h3{
+    font-size:17px;
+    color:var(--blueprint-dark);
+    margin-bottom:12px;
+    line-height:1.5;
+  }
+  .value-card p{
+    font-size:13.5px;
+    color:#51606a;
+  }
+  .value-card.wide{grid-column:span 1;}
+
+  /* ===== SCHEDULE ===== */
+  .schedule{
+    background:linear-gradient(180deg, var(--blueprint-dark) 0%, #0A2E45 100%);
+    color:var(--paper);
+  }
+  .schedule .sec-head h2{color:var(--paper);}
+  .schedule .sec-head p{color:rgba(244,241,234,0.72);}
+  .timeline{
+    position:relative;
+    padding-left:28px;
+    border-left:1px solid rgba(255,255,255,0.25);
+  }
+  .tl-item{
+    position:relative;
+    padding-bottom:40px;
+  }
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:"";
+    position:absolute;
+    left:-33px; top:4px;
+    width:9px;height:9px;
+    border-radius:50%;
+    background:var(--amber);
+    box-shadow:0 0 0 4px rgba(217,142,59,0.2);
+  }
+  .tl-date{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:13px;
+    letter-spacing:0.1em;
+    color:var(--amber);
+    margin-bottom:6px;
+  }
+  .tl-title{
+    font-weight:700;
+    font-size:15.5px;
+    margin-bottom:6px;
+  }
+  .tl-desc{
+    font-size:13.5px;
+    color:rgba(244,241,234,0.75);
+  }
+
+  /* ===== CLOSING ===== */
+  .closing{
+    background:var(--paper);
+    text-align:center;
+    padding:100px 0 110px;
+  }
+  .closing .tag{margin-bottom:20px;}
+  .closing h2{
+    font-size:clamp(24px,4vw,38px);
+    color:var(--blueprint-dark);
+    margin-bottom:20px;
+  }
+  .closing p{
+    max-width:600px;
+    margin:0 auto 40px;
+    color:#44525c;
+    font-size:15px;
+  }
+  .cta-box{
+    display:inline-flex;
+    flex-wrap:wrap;
+    gap:16px;
+    justify-content:center;
+  }
+  .btn{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    letter-spacing:0.05em;
+    padding:16px 34px;
+    border-radius:2px;
+    font-size:14.5px;
+    text-decoration:none;
+    display:inline-block;
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .btn-primary{
+    background:var(--blueprint-dark);
+    color:var(--paper);
+    box-shadow:0 8px 20px rgba(11,61,92,0.25);
+  }
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-secondary{
+    border:1px solid var(--blueprint-dark);
+    color:var(--blueprint-dark);
+    background:transparent;
+  }
+  .footnote{
+    margin-top:50px;
+    font-size:12.5px;
+    color:var(--grey);
+    font-family:'Space Grotesk',sans-serif;
+    letter-spacing:0.08em;
+  }
+
+  footer{
+    background:var(--blueprint-dark);
+    color:rgba(244,241,234,0.6);
+    text-align:center;
+    padding:28px 0;
+    font-size:12px;
+    font-family:'Space Grotesk',sans-serif;
+    letter-spacing:0.08em;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width:860px){
+    .value-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:600px){
+    .hero{padding:80px 0 90px;}
+    section{padding:64px 0;}
+    .value-grid{grid-template-columns:1fr;}
+    .ledger-row{grid-template-columns:38px 1fr;}
+    .ledger-text{padding:14px 16px;font-size:13.5px;}
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="wrap hero-inner">
+    <span class="tag">Kairos Proposal / WordPress Migration</span>
+    <h1>静かに、正確に、<span>移す。</span><br>一ページも、一件のデータも、取りこぼさない。</h1>
+    <p class="lead">
+      TMMM様の企業サイトは、すでに「動いている」場所です。
+      だからこそ私たちが提案するのは、作り直すことではなく——
+      丁寧に棚卸しをしながら、壊さずに次の構造へ移す仕事です。
+    </p>
+    <div class="hero-meta">
+      <div>PAGES <b>6</b></div>
+      <div>FORM <b>Contact Form 7 × 2</b></div>
+      <div>POLICY <b>No Data Deletion</b></div>
+      <div>TARGET <b>1/13 Public Release</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="understand">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="tag">Understanding</span>
+      <h2>ご依頼内容を、台帳のように読み解きました。</h2>
+      <p>
+        単なる「HTML流し込み」ではなく、既存運用との共存・承認フロー・
+        データ保全までを含むプロジェクトだと理解しています。
+      </p>
+    </div>
+
+    <div class="ledger">
+      <div class="ledger-row">
+        <div class="ledger-num">01</div>
+        <div class="ledger-text"><b>6ページ移植</b>｜トップ1・固定3・送信完了2を、支給HTML・画像に忠実に実装。既存URLは可能な限り維持。</div>
+      </div>
+      <div class="ledger-row">
+        <div class="ledger-num">02</div>
+        <div class="ledger-text"><b>CF7 接続検証</b>｜フォーム2種の送信・通知メール実着・完了ページ遷移・遷移先リンクまで確認。</div>
+      </div>
+      <div class="ledger-row">
+        <div class="ledger-num">03</div>
+        <div class="ledger-text"><b>既存ページの棚卸し</b>｜固定・投稿・検索・一覧・詳細を一覧化。名称／URL／用途／公開状況／対応案を整理。</div>
+      </div>
+      <div class="ledger-row">
+        <div class="ledger-num">04</div>
+        <div class="ledger-text"><b>非公開は承認制、削除はしない</b>｜不要ページは承認後に非公開、旧URLからの直接閲覧不可を確認。データは残す。</div>
+      </div>
+      <div class="ledger-row">
+        <div class="ledger-num">05</div>
+        <div class="ledger-text"><b>並行稼働への配慮</b>｜広告LP・専用フォーム・登録データは維持。別途進行中のLP・フォーム改修と作業範囲・本番日を調整。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="values">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="tag">What Kairos Provides</span>
+      <h2>「触れる前に、記録する」姿勢で進めます。</h2>
+      <p>新規デザインが不要なこの案件で、私たちが価値を出す場所は精度と手順です。</p>
+    </div>
+
+    <div class="value-grid">
+      <div class="value-card">
+        <span class="idx">FIG.01</span>
+        <h3>忠実な移植と<br>既存URLの維持</h3>
+        <p>支給HTML・画像を元に、デザイン改変なしで6ページを実装。PC・スマホ両方で表示確認し、URL構造の変化による流入ロスを避けます。</p>
+      </div>
+      <div class="value-card">
+        <span class="idx">FIG.02</span>
+        <h3>CF7フォームの<br>実動作テスト</h3>
+        <p>送信・通知メール実着・完了ページ遷移・リンク先まで、見た目だけでなく「届くか」を実機で確認します。</p>
+      </div>
+      <div class="value-card">
+        <span class="idx">FIG.03</span>
+        <h3>棚卸し台帳の作成</h3>
+        <p>既存の固定・投稿・一覧・検索・詳細ページを一覧化し、維持／差し替え／非公開／転送を対応案として提示。承認後に実行します。</p>
+      </div>
+      <div class="value-card">
+        <span class="idx">FIG.04</span>
+        <h3>バックアップと<br>復旧手順の明文化</h3>
+        <p>作業前にファイル・DBをバックアップし非公開環境でテスト。承認後に本番反映、不具合時の復旧方法も納品物として共有します。</p>
+      </div>
+      <div class="value-card">
+        <span class="idx">FIG.05</span>
+        <h3>並行作業との<br>衝突回避</h3>
+        <p>同一WordPress上で進む別LP・フォーム改修を踏まえ、担当範囲と本番反映日を事前調整。新規登録データ・他作業を上書きしません。</p>
+      </div>
+      <div class="value-card">
+        <span class="idx">FIG.06</span>
+        <h3>費用の<br>内訳提示</h3>
+        <p>税込固定総額に加え、棚卸し・非公開対応それぞれの上限件数と超過単価を事前提示。追加費用は承認後に着手します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="schedule">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="tag">Workflow</span>
+      <h2>ご提示いただいた日程を、そのまま計画に落とし込みます。</h2>
+      <p>急がず、承認を挟みながら。年末年始も無理のない範囲で稼働します。</p>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">12/22 — 12/23</div>
+        <div class="tl-title">発注・資料共有</div>
+        <div class="tl-desc">会社名・業種・サイトURL・詳細資料を受領し、現状サイトの構造を確認します。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">12/28</div>
+        <div class="tl-title">主要ページ・フォーム・棚卸しの進捗共有</div>
+        <div class="tl-desc">6ページの実装状況、CF7接続状況、棚卸し一覧の途中経過を共有します。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">12/29 — 1/4</div>
+        <div class="tl-title">確認・承認期間（本番反映なし）</div>
+        <div class="tl-desc">当方は作業継続、本番環境への反映は行わず、非公開環境内で調整します。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">1/5 — 1/8</div>
+        <div class="tl-title">テスト版の確認と修正</div>
+        <div class="tl-desc">6ページ・フォーム2種のテスト版をご確認いただき、修正を反映します。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">1/13</div>
+        <div class="tl-title">承認後、本番公開（目標）</div>
+        <div class="tl-desc">バックアップ取得済みの状態で本番反映。公開後の動作確認・復旧手順の共有まで対応します。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="wrap">
+    <span class="tag">Next Step</span>
+    <h2>まずは、見積もりの内訳からご説明させてください。</h2>
+    <p>
+      ご応募条件にある実績・CF7経験・税込見積（内訳含む）・着手日や稼働可否・
+      公開後の不具合対応範囲について、このままご回答の形でご提出可能です。
+      5万円前後のご希望予算を踏まえ、棚卸し・非公開対応の上限件数と超過単価も明記します。
+    </p>
+    <div class="cta-box">
+      <a href="#" class="btn btn-primary">Kairosに詳細を相談する</a>
+      <a href="#" class="btn btn-secondary">見積り内訳を確認する</a>
+    </div>
+    <div class="footnote">KAIROS — Web制作・システム開発チーム ｜ 本提案は TMMM 様の募集内容に基づき作成しています</div>
+  </div>
+</section>
+
+<footer>
+  © Kairos — Web Development Team. Proposal for TMMM.
+</footer>
+
+</body>
+</html>
